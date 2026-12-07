@@ -81,5 +81,7 @@
  "copy.unavailable": "La copie n'est pas disponible dans ce navigateur",
  "copy.failed": "Impossible de copier — sélectionnez la commande manuellement",
  "f.timer.title": "Déverrouillage auto jusqu'à un jour",
- "f.timer.text": "Choisissez une durée de 30 secondes à 24 heures, saisissez celle que vous voulez ou indiquez l'heure du déverrouillage. Un verrouillage de plus d'une heure demande d'abord confirmation et précise quand il se termine."
+ "f.timer.text": "Choisissez une durée de 30 secondes à 24 heures, saisissez celle que vous voulez ou indiquez l'heure du déverrouillage. Un verrouillage de plus d'une heure demande d'abord confirmation et précise quand il se termine.",
+ "f.awake.title": "Garder l'écran allumé",
+ "f.awake.text": "Choisissez de 15 minutes à 8 heures dans le panneau ou le menu du clic droit. L'écran reste allumé sans rien verrouiller."
 }

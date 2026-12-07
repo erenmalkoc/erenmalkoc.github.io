@@ -514,9 +514,46 @@
     if (el) el.hidden = hidden;
   }
 
+  // ------------------------------------------------------------------ keep the screen awake (1.5)
+
+  var STAY_CHOICES = [900, 1800, 3600, 7200, 14400, 28800]; // ScreenStay.durations: 15 min to 8 h
+  var stayEnds = 0; // when it ends, in ms, 0 while off
+  var stayTimer = null;
+
+  function stayRemaining() { return Math.max(0, Math.ceil((stayEnds - Date.now()) / 1000)); }
+
+  function startStay(seconds) {
+    stayEnds = Date.now() + seconds * 1000;
+    if (stayTimer !== null) window.clearInterval(stayTimer);
+    stayTimer = window.setInterval(function () {
+      if (stayRemaining() <= 0) stopStay(); else renderStay();
+    }, 1000);
+    renderStay();
+  }
+
+  function stopStay() {
+    stayEnds = 0;
+    if (stayTimer !== null) window.clearInterval(stayTimer);
+    stayTimer = null;
+    renderStay();
+  }
+
+  // A menu of lengths while it is off, the time left with a red Stop while it runs.
+  function renderStay() {
+    var active = stayEnds > 0;
+    setHidden($("[data-stay-idle]"), active);
+    setHidden($("[data-stay-active]"), !active);
+    if (active) {
+      var text = t("Screen awake for %@ more", clock(stayRemaining()));
+      var node = $("[data-stay-text]");
+      if (node.textContent !== text) node.textContent = text;
+    }
+  }
+
   function renderPanel() {
     var e = effective(cfg);
     var locked = state === "locked";
+    renderStay();
     popover.setAttribute("data-state", state);
     desktop.classList.toggle("is-locked", locked);
 
@@ -658,6 +695,10 @@
       fillSelect(select, options, timerSelection());
     });
     renderTimerBoxes(frozen);
+    fillSelect($("[data-stay-select]"), [["", t("Keep screen awake…")]].concat(STAY_CHOICES.map(function (s) {
+      return [s, durationTitle(s)];
+    })), "");
+    $("[data-stay-select]").setAttribute("aria-label", t("Keep screen awake…"));
     fillSelect($("[data-select=startDelaySeconds]"), START_DELAY_CHOICES.map(function (s) {
       return [s, s === 0 ? t("Off") : durationTitle(s)];
     }), cfg.startDelaySeconds);
@@ -755,6 +796,14 @@
   });
   $("[data-open-settings]").addEventListener("click", openSettings);
   $("[data-back]").addEventListener("click", closeSettings);
+  $("[data-stay-select]").addEventListener("change", function (event) {
+    var seconds = Number(event.target.value);
+    event.target.value = "";
+    if (seconds > 0) startStay(seconds);
+  });
+
+  $("[data-stay-stop]").addEventListener("click", stopStay);
+
   $("[data-quit]").addEventListener("click", function () {
     // Quitting releases the keyboard, like the app's own Quit.
     cancelWait();
@@ -840,7 +889,7 @@
     status.textContent = t("Checking…");
     window.clearTimeout(checkTimer);
     checkTimer = window.setTimeout(function () {
-      status.textContent = t("dirtymac is up to date.");
+      status.textContent = t("dirtymac is up to date :)");
     }, 900);
   }
   $("[data-check-now]").addEventListener("click", runUpdateCheck);

@@ -81,5 +81,7 @@
  "copy.unavailable": "Penyalinan tidak tersedia di browser ini",
  "copy.failed": "Gagal menyalin — pilih perintahnya secara manual",
  "f.timer.title": "Buka kunci otomatis hingga sehari",
- "f.timer.text": "Pilih durasi dari 30 detik hingga 24 jam, ketik durasi apa saja, atau pilih jam untuk membuka kunci. Kunci yang lebih dari satu jam akan meminta konfirmasi dulu dan menyebutkan kapan berakhirnya."
+ "f.timer.text": "Pilih durasi dari 30 detik hingga 24 jam, ketik durasi apa saja, atau pilih jam untuk membuka kunci. Kunci yang lebih dari satu jam akan meminta konfirmasi dulu dan menyebutkan kapan berakhirnya.",
+ "f.awake.title": "Biarkan layar tetap menyala",
+ "f.awake.text": "Pilih 15 menit hingga 8 jam di panel atau menu klik kanan. Layar tetap menyala tanpa mengunci apa pun."
 }

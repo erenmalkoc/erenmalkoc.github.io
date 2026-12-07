@@ -1,0 +1,1154 @@
+/* --- the desktop with the real panel ------------------------------------------------ */
+
+.desktop {
+  margin: 0;
+}
+
+.desktop__screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 30rem;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  /* A plain desktop. The only thing on it is a faint field of keys, the thing the app looks after,
+     so the panel's glass has an edge to blur. No gradient. */
+  background-color: var(--desk);
+  background-image: var(--desk-keys);
+  background-size: 56px 112px;
+  box-shadow: 0 0 0 1px var(--line), 0 24px 48px -32px rgb(0 0 0 / 0.35);
+}
+
+.menubar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 1.75rem;
+  padding-inline: 0.875rem;
+  background: var(--menubar-bg);
+  color: var(--menubar-ink);
+  font-size: 0.78125rem;
+  font-weight: 500;
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  user-select: none;
+}
+
+.menubar__app {
+  flex: none;
+  font-weight: 700;
+}
+
+/* The menu titles give way first, so the status item and the clock always fit. */
+.menubar__menus {
+  min-width: 0;
+  overflow: hidden;
+  white-space: pre;
+}
+
+.menubar__spacer {
+  flex: 1;
+}
+
+@media (max-width: 40rem) {
+  .menubar__menus {
+    display: none;
+  }
+}
+
+.menubar__item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+/* The status item. A click opens and closes the panel, as in the app. */
+.menubar__glyph {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 1.5rem;
+  height: 1.25rem;
+  padding: 0 0.1875rem;
+  border: 0;
+  border-radius: 0.3125rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.menubar__glyph[aria-expanded="true"] {
+  background: rgb(255 255 255 / 0.28);
+}
+
+.menubar__glyph:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+/* What the app writes beside its icon while locked (1.4.0): the time, and
+   Esc 3, 2, 1 while the key is held. Digits of one width, so it never jitters. */
+.menubar__title {
+  padding-right: 0.1875rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.menubar__glyph svg {
+  flex: none;
+  width: 1.0625rem;
+  height: 1.0625rem;
+}
+
+.desktop.is-locked [data-glyph-idle],
+.desktop:not(.is-locked) [data-glyph-locked] {
+  display: none;
+}
+
+.desktop__stage {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-height: 1px;
+  padding: 0.375rem 0.5rem 1.5rem 1rem;
+}
+
+@media (max-width: 40rem) {
+  .desktop__stage {
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+}
+
+.desktop figcaption {
+  margin-top: 0.875rem;
+  text-align: center;
+  color: var(--md-on-surface-variant);
+  font-size: 0.8125rem;
+}
+
+/* --- symbols: the app's own SF Symbols, rendered by the app and used as masks ----------------- */
+
+.sym,
+.power__glyph,
+.gear {
+  display: inline-block;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: var(--mask) center / contain no-repeat;
+  mask: var(--mask) center / contain no-repeat;
+}
+
+.sym--wifi { --mask: url("../assets/dirtymac-sym-wifi.png"); width: 17.2px; height: 12.7px; }
+.sym--battery { --mask: url("../assets/dirtymac-sym-battery.png"); width: 22.5px; height: 11.1px; }
+.sym--back { --mask: url("../assets/dirtymac-sym-back.png"); width: 9.8px; height: 13.5px; }
+.sym--timer { --mask: url("../assets/dirtymac-sym-timer.png"); width: 17.8px; height: 17.8px; }
+.sym--warning { --mask: url("../assets/dirtymac-sym-warning.png"); width: 12.3px; height: 11.1px; }
+.sym--warning-large { --mask: url("../assets/dirtymac-sym-warning-large.png"); width: 44.1px; height: 39.6px; color: var(--ui-orange); }
+.sym--check { --mask: url("../assets/dirtymac-sym-check-circle.png"); width: 13px; height: 13px; }
+.sym--moon { --mask: url("../assets/dirtymac-sym-moon.png"); width: 11px; height: 14px; }
+.sym--bolt { --mask: url("../assets/dirtymac-sym-bolt.png"); width: 10px; height: 14px; }
+.power__glyph { --mask: url("../assets/dirtymac-glyph-power.png"); width: 52.625px; height: 54px; }
+.gear { --mask: url("../assets/dirtymac-glyph-gear.png"); width: 16px; height: 16px; }
+
+/* --- the panel, as the app draws it (MenuBarPopoverView, 300 pt wide) ---------------------- */
+
+/* Light, the system default. Measured on the app's own views: the power
+   button is a faint disc, the bordered controls, the pill and the hold bar's
+   track a little stronger, the selected segment lighter again. */
+.popover {
+  --popover-bg: rgb(246 246 248 / 0.74);
+  --popover-ink: #1d1d1f;
+  --popover-ink-2: rgb(60 60 67 / 0.62);
+  --popover-ink-3: rgb(60 60 67 / 0.32);
+  --popover-rule: rgb(0 0 0 / 0.1);
+  --popover-stroke: rgb(0 0 0 / 0.08);
+  --popover-disc: rgb(0 0 0 / 0.043);
+  --popover-control: rgb(0 0 0 / 0.063);
+  --popover-track: rgb(0 0 0 / 0.047);
+  --popover-ring: 0 0 0 0.5px rgb(0 0 0 / 0.2), 0 22px 56px -8px rgb(10 20 60 / 0.5);
+  --ui-accent: #007aff;
+  --ui-switch-off: rgb(0 0 0 / 0.1);
+  --ui-segment: #ffffff;
+  --ui-segment-shadow: 0 0.5px 1.5px rgb(0 0 0 / 0.25);
+  --ui-orange: #ff9500;
+  --ui-green: #34c759;
+  --ok: #34c759;
+  --danger: #ff3b30;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  .popover:not([data-scheme="light"]) {
+    --popover-bg: rgb(40 40 44 / 0.72);
+    --popover-ink: #f5f5f7;
+    --popover-ink-2: rgb(235 235 245 / 0.6);
+    --popover-ink-3: rgb(235 235 245 / 0.3);
+    --popover-rule: rgb(255 255 255 / 0.12);
+    --popover-stroke: rgb(255 255 255 / 0.14);
+    --popover-disc: rgb(255 255 255 / 0.033);
+    --popover-control: rgb(255 255 255 / 0.107);
+    --popover-track: rgb(255 255 255 / 0.107);
+    --popover-ring: 0 0 0 0.5px rgb(255 255 255 / 0.22), 0 22px 56px -8px rgb(0 0 0 / 0.7);
+    --ui-accent: #0a84ff;
+    --ui-switch-off: rgb(255 255 255 / 0.13);
+    --ui-segment: rgb(255 255 255 / 0.17);
+    --ui-segment-shadow: none;
+    --ui-orange: #ff9f0a;
+    --ui-green: #30d158;
+    --ok: #30d158;
+    --danger: #ff453a;
+    color-scheme: dark;
+  }
+}
+
+.popover[data-scheme="dark"] {
+  --popover-bg: rgb(40 40 44 / 0.72);
+  --popover-ink: #f5f5f7;
+  --popover-ink-2: rgb(235 235 245 / 0.6);
+  --popover-ink-3: rgb(235 235 245 / 0.3);
+  --popover-rule: rgb(255 255 255 / 0.12);
+  --popover-stroke: rgb(255 255 255 / 0.14);
+  --popover-disc: rgb(255 255 255 / 0.033);
+  --popover-control: rgb(255 255 255 / 0.107);
+  --popover-track: rgb(255 255 255 / 0.107);
+  --popover-ring: 0 0 0 0.5px rgb(255 255 255 / 0.22), 0 22px 56px -8px rgb(0 0 0 / 0.7);
+  --ui-accent: #0a84ff;
+  --ui-switch-off: rgb(255 255 255 / 0.13);
+  --ui-segment: rgb(255 255 255 / 0.17);
+  --ui-segment-shadow: none;
+  --ui-orange: #ff9f0a;
+  --ui-green: #30d158;
+  --ok: #30d158;
+  --danger: #ff453a;
+  color-scheme: dark;
+}
+
+.popover {
+  width: 300px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--popover-bg);
+  color: var(--popover-ink);
+  box-shadow: var(--popover-ring);
+  -webkit-backdrop-filter: blur(40px) saturate(1.9);
+  backdrop-filter: blur(40px) saturate(1.9);
+  font-size: 13px;
+}
+
+.popover[hidden] {
+  display: none;
+}
+
+.view[hidden] {
+  display: none;
+}
+
+.view[data-enter="left"] {
+  animation: view-in-left 220ms ease-in-out;
+}
+
+.view[data-enter="right"] {
+  animation: view-in-right 220ms ease-in-out;
+}
+
+@keyframes view-in-left {
+  from { opacity: 0; transform: translateX(-28px); }
+}
+
+@keyframes view-in-right {
+  from { opacity: 0; transform: translateX(28px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view[data-enter] {
+    animation: view-fade 150ms linear;
+  }
+
+  @keyframes view-fade {
+    from { opacity: 0; }
+  }
+}
+
+.popover__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+/* The app draws its icon 36 pt wide with the icon's own margin around it,
+   which leaves about 29 pt visible. */
+.popover__icon {
+  width: 33.6px;
+  height: 33.6px;
+  flex: none;
+  margin: 1.2px;
+}
+
+.popover__title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.popover__title strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.popover__title span {
+  overflow: hidden;
+  color: var(--popover-ink-2);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--popover-control);
+  box-shadow: inset 0 0 0 0.5px var(--popover-stroke);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.popover[data-state="locked"] .pill__dot {
+  background: var(--danger);
+}
+
+.pill__time {
+  color: var(--popover-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.popover__rule {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--popover-rule);
+}
+
+.popover__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 18px;
+}
+
+.popover__body--long {
+  display: none;
+  gap: 14px;
+}
+
+.popover[data-state="confirmLong"] [data-body-main] {
+  display: none;
+}
+
+.popover[data-state="confirmLong"] .popover__body--long {
+  display: flex;
+}
+
+.long__icon {
+  width: 48px;
+  height: 45px;
+}
+
+.long__warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--popover-ink-2);
+  font-size: 10px;
+  line-height: 13px;
+}
+
+.long__warnings li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.long__warnings .sym {
+  flex: none;
+  margin-top: 0;
+}
+
+.long__warnings li[hidden] {
+  display: none;
+}
+
+.popover__body--confirm {
+  display: none;
+  gap: 14px;
+}
+
+.popover[data-state="confirm"] [data-body-main] {
+  display: none;
+}
+
+.popover[data-state="confirm"] .popover__body--confirm {
+  display: flex;
+}
+
+.power {
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--popover-disc);
+  box-shadow: inset 0 0 0 0.5px var(--popover-stroke), 0 2px 6px rgb(0 0 0 / 0.06);
+  color: var(--popover-ink);
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 250ms ease, box-shadow 250ms ease, color 250ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.power:active {
+  transform: scale(0.96);
+}
+
+.power:focus-visible {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 4px;
+}
+
+.popover[data-state="locked"] .power {
+  background: linear-gradient(180deg, #f4857f, #f1675c);
+  box-shadow: inset 0 0 0 0.5px rgb(255 59 48 / 0.6), 0 4px 14px rgb(255 59 48 / 0.35);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .power {
+    transition: none;
+  }
+}
+
+.status {
+  width: 100%;
+}
+
+/* Ready and waiting share a cell, one of them hidden, so the panel is as tall
+   as the larger of the two and does not jump when the wait starts. */
+.status__ready {
+  display: grid;
+}
+
+.status__ready > * {
+  grid-area: 1 / 1;
+}
+
+.popover[data-state="locked"] .status__ready,
+.popover:not([data-state="locked"]) [data-status-active],
+.popover[data-state="waiting"] [data-status-idle],
+.popover:not([data-state="waiting"]) [data-status-wait] {
+  visibility: hidden;
+}
+
+.popover[data-state="locked"] .status__ready {
+  display: none;
+}
+
+.popover:not([data-state="locked"]) [data-status-active] {
+  display: none;
+}
+
+.status__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.status__stack strong,
+.confirm__text strong {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.status__stack > span {
+  color: var(--popover-ink-2);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.status__wait {
+  gap: 6px;
+}
+
+.status__wait strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.unlocks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--popover-ink-2);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The entry box under the Auto-unlock pop-up ("Custom…"): For a length or Until a time of day
+   (AutoUnlockControl.entryBox). */
+.timerbox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.timerbox[hidden],
+.timerbox [hidden] {
+  display: none;
+}
+
+.timerbox--settings {
+  align-items: flex-start;
+}
+
+.seg--small button {
+  height: 20px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.timerbox__fields {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timerbox__field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--popover-ink);
+  font-size: 12px;
+}
+
+.timerbox input {
+  height: 20px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--popover-control);
+  color: var(--popover-ink);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color-scheme: inherit;
+}
+
+.timerbox input[type="number"] {
+  width: 46px;
+  text-align: right;
+}
+
+.timerbox input:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+
+.timerbox__end {
+  margin: 0;
+  color: var(--popover-ink-2);
+  font-size: 11px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Basic Settings: the same Auto-unlock row sits under the mode picker, 4 pt lower like the app's. */
+[data-basic-timer] {
+  margin-top: 4px;
+}
+
+/* The Auto-unlock choice under the ready text: a caption label with the timer symbol and a
+   small pop-up button (MainView.autoUnlockRow). */
+.autorow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--popover-ink-2);
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.autorow .sym--timer {
+  width: 11px;
+  height: 11px;
+}
+
+/* While locked: the way out. The bar takes its room even when empty, and the
+   text two lines of it, so the panel does not jump as the hold runs. */
+.hold {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding-inline: 24px;
+}
+
+/* A linear progress view is an 18 pt tall control with a 7.5 pt track in it. */
+.hold__bar {
+  display: flex;
+  align-items: center;
+  height: 18px;
+}
+
+.hold:not(.is-running) .hold__bar {
+  opacity: 0;
+}
+
+.hold__track {
+  width: 100%;
+  height: 7.5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--popover-track);
+}
+
+.hold__track span {
+  display: block;
+  width: 0;
+  min-width: 7.5px;
+  height: 100%;
+  border-radius: 999px;
+  background: #b8b8b8;
+}
+
+.hold__text {
+  min-height: 32px;
+  color: var(--popover-ink-2);
+  font-size: 10px;
+  line-height: 13px;
+}
+
+/* The full lockdown confirmation. */
+.confirm__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.confirm__text p {
+  margin: 0;
+  color: var(--popover-ink-2);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.confirm__text .confirm__duration {
+  color: var(--popover-ink);
+  font-weight: 500;
+}
+
+.esc-check {
+  width: 100%;
+  padding: 1px 6px 0;
+  text-align: center;
+}
+
+.esc-check__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.esc-check__text {
+  color: var(--popover-ink-2);
+  font-size: 10px;
+  line-height: 13px;
+}
+
+.esc-check__done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ui-green);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.esc-check [hidden] {
+  display: none;
+}
+
+.confirm__buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.popover__footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+}
+
+.popover__version {
+  flex: 1;
+  color: var(--popover-ink-3);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- macOS controls ---------------------------------------------------------------------- */
+
+/* A small bordered button: a rounded rectangle, not a capsule. */
+.mac-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 42px;
+  height: 22px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--popover-control);
+  box-shadow: inset 0 0 0 0.5px var(--popover-stroke);
+  color: var(--popover-ink);
+  font: inherit;
+  font-size: 11px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mac-btn:active {
+  filter: brightness(0.9);
+}
+
+.mac-btn:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.mac-btn--icon {
+  min-width: 36px;
+  padding: 0;
+}
+
+.mac-btn--mini {
+  min-width: 0;
+  height: 13px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.mac-btn--regular {
+  min-width: 0;
+  height: 24px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.mac-btn--prominent {
+  background: var(--ui-accent);
+  box-shadow: none;
+  color: #fff;
+}
+
+.mac-btn:disabled,
+.mac-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Settings */
+.settings__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+}
+
+.settings__header strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings__back {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.settings__back:focus-visible {
+  outline: 2px solid var(--ui-accent);
+}
+
+.settings__scroll {
+  max-height: min(44rem, 78vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.settings__scroll:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+
+.settings__content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px;
+}
+
+.sgroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.sgroup h3 {
+  margin: 0;
+  color: var(--popover-ink-2);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+}
+
+.advanced {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.advanced[hidden],
+.note[hidden],
+.row[hidden] {
+  display: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  font-size: 12px;
+}
+
+.row--between {
+  align-self: stretch;
+  justify-content: space-between;
+}
+
+.row--buttons {
+  gap: 8px;
+}
+
+.row--check {
+  gap: 10px;
+}
+
+.note {
+  margin: 0;
+  color: var(--popover-ink-2);
+  font-size: 10px;
+  line-height: 13px;
+}
+
+.note--inline {
+  font-size: 10px;
+}
+
+.note--warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--ui-orange);
+}
+
+.note--warning .sym {
+  margin-top: 1.5px;
+}
+
+/* Segmented control */
+.seg {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 0;
+  border-radius: 6px;
+  background: var(--popover-control);
+}
+
+.seg button {
+  position: relative;
+  height: 24px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--popover-ink);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.seg button[aria-checked="true"] {
+  background: var(--ui-segment);
+  box-shadow: var(--ui-segment-shadow);
+}
+
+.seg button:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+
+/* A hairline between two segments that are both unselected. */
+.seg button:not([aria-checked="true"]) + button:not([aria-checked="true"])::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 1px;
+  background: var(--popover-rule);
+}
+
+/* Switch */
+.switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ui-switch-off);
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 16px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0.5px 2px rgb(0 0 0 / 0.3);
+  transition: transform 150ms ease;
+}
+
+.switch[aria-checked="true"] {
+  background: var(--ui-accent);
+}
+
+.switch[aria-checked="true"]::after {
+  transform: translateX(16px);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch::after {
+    transition: none;
+  }
+}
+
+/* Pop-up button: the real menu of the browser opens from the select. */
+.popup {
+  position: relative;
+  display: inline-block;
+}
+
+.popup select {
+  display: block;
+  height: 24px;
+  padding: 0 28px 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--popover-control);
+  color: var(--popover-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.popup--small select {
+  height: 20px;
+  padding-left: 10px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.popup--small-wide select {
+  height: 20px;
+  padding-left: 10px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.popup::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 8.6px;
+  height: 10.7px;
+  transform: translateY(-50%);
+  background-color: var(--popover-ink);
+  -webkit-mask: url("../assets/dirtymac-sym-updown.png") center / contain no-repeat;
+  mask: url("../assets/dirtymac-sym-updown.png") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.popup select:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+
+/* --- 1.5: the hint under the lock button, and the row that keeps the screen awake -------------- */
+
+.sym--sun-min { --mask: url("../assets/dirtymac-sym-sun-min.png"); width: 12px; height: 12px; }
+.sym--sun-max { --mask: url("../assets/dirtymac-sym-sun-max.png"); width: 15px; height: 15px; }
+
+/* A suggestion in caption type: "Before you lock, turn the screen brightness down or off." */
+.hintline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding-inline: 6px;
+  color: var(--popover-ink-2);
+  font-size: 10px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.hintline .sym {
+  margin-top: 0.5px;
+}
+
+/* ScreenStayRow: 18 pt in from the sides, 16 below, one row 28 pt high in both states, so the
+   panel keeps its height. It is not there during a lock or a question, and keeps its place
+   (unseen) while a lock waits to start. */
+.stayrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  margin: 0 18px 16px;
+}
+
+.popover[data-state="locked"] .stayrow,
+.popover[data-state="confirm"] .stayrow,
+.popover[data-state="confirmLong"] .stayrow {
+  display: none;
+}
+
+.popover[data-state="waiting"] .stayrow {
+  visibility: hidden;
+}
+
+.popup--stay > .sym {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  color: var(--popover-ink);
+  pointer-events: none;
+}
+
+.popup--stay select {
+  height: 22px;
+  padding: 0 26px 0 27px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.stay__active {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--popover-ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stay__active > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* The Stop button is red: it ends something that is running. */
+.mac-btn--stop {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+
+/* The mouse is frozen: the pointer does nothing on the fake desktop, as in the app. */
+.desktop[data-frozen] .desktop__screen {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+

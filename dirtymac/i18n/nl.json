@@ -81,5 +81,7 @@
  "copy.unavailable": "Kopiëren is niet beschikbaar in deze browser",
  "copy.failed": "Kopiëren is mislukt — selecteer de opdracht handmatig",
  "f.timer.title": "Automatisch ontgrendelen tot een dag",
- "f.timer.text": "Kies een duur van 30 seconden tot 24 uur, typ een eigen duur of kies een tijdstip om te ontgrendelen. Een vergrendeling van langer dan een uur vraagt eerst om bevestiging en zegt wanneer die eindigt."
+ "f.timer.text": "Kies een duur van 30 seconden tot 24 uur, typ een eigen duur of kies een tijdstip om te ontgrendelen. Een vergrendeling van langer dan een uur vraagt eerst om bevestiging en zegt wanneer die eindigt.",
+ "f.awake.title": "Houd het scherm aan",
+ "f.awake.text": "Kies 15 minuten tot 8 uur in het paneel of in het rechtsklikmenu. Het scherm blijft aan zonder dat er iets wordt vergrendeld."
 }

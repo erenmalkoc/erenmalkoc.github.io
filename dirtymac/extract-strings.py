@@ -46,7 +46,10 @@ KEYS = [
     "To unlock sooner, click the menu bar icon or hold Esc for 3 seconds.",
     "The lock ends early if the Mac goes to sleep or the screen locks.",
     "The screen stays on the whole time, which uses power.", "Hours", "Minutes",
-    "Check now", "Checking…", "dirtymac is up to date.", "Help", "Show Welcome Screen", "What's New",
+    "Check now", "Checking…", "dirtymac is up to date :)", "Help", "Show Welcome Screen", "What's New",
+    # 1.5: the hint under the lock button and the row that keeps the screen awake
+    "Before you lock, turn the screen brightness down or off.", "Keep screen awake…",
+    "Screen awake for %@ more", "Stop",
 ]
 
 # Endonyms, as the app lists them (LanguagePreference.nativeName).

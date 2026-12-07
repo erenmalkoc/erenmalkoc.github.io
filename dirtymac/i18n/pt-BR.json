@@ -81,5 +81,7 @@
  "copy.unavailable": "A cópia não está disponível neste navegador",
  "copy.failed": "Não foi possível copiar — selecione o comando manualmente",
  "f.timer.title": "Desbloqueio automático de até um dia",
- "f.timer.text": "Escolha uma duração de 30 segundos a 24 horas, digite a que quiser ou escolha um horário para desbloquear. Um bloqueio de mais de uma hora pede confirmação antes e diz quando termina."
+ "f.timer.text": "Escolha uma duração de 30 segundos a 24 horas, digite a que quiser ou escolha um horário para desbloquear. Um bloqueio de mais de uma hora pede confirmação antes e diz quando termina.",
+ "f.awake.title": "Manter a tela ativa",
+ "f.awake.text": "Escolha de 15 minutos a 8 horas no painel ou no menu do clique direito. A tela continua ativa, sem bloquear nada."
 }

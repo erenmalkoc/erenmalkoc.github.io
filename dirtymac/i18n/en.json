@@ -81,5 +81,7 @@
  "copy.unavailable": "Copying isn't available in this browser",
  "copy.failed": "Couldn't copy — select the command manually",
  "f.timer.title": "Auto-unlock up to a day",
- "f.timer.text": "Pick a length from 30 seconds to 24 hours, enter any length, or choose a time of day to unlock at. A lock over an hour asks first, and says when it ends."
+ "f.timer.text": "Pick a length from 30 seconds to 24 hours, enter any length, or choose a time of day to unlock at. A lock over an hour asks first, and says when it ends.",
+ "f.awake.title": "Keep the screen awake",
+ "f.awake.text": "Choose 15 minutes up to 8 hours in the panel or the right-click menu. The screen stays on, with nothing locked."
 }
