@@ -1,0 +1,198 @@
+/* Motion for the dirtymac page. One easing curve, slow enough to read as calm, and nothing that pops:
+   things arrive by drifting up and fading in, they never appear all at once. Everything sits inside
+   the no-preference query, so with "reduce motion" on the page is exactly the still page.
+   The hidden starting states hang off html.motion, which an inline script in <head> sets only when
+   motion is wanted and IntersectionObserver exists, so a failed script never leaves content hidden. */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+    interpolate-size: allow-keywords;
+  }
+
+  /* --- hero: the wordmark settles letter by letter, the rest follows --------------------- */
+
+  .hero__title .ch {
+    display: inline-block;
+    animation: letter 0.9s var(--ease) both;
+    animation-delay: calc(var(--i) * 55ms + 80ms);
+  }
+
+  .hero__tagline,
+  .cmd,
+  .hero__buttons,
+  .facts {
+    animation: rise 0.8s var(--ease) both;
+  }
+
+  .hero__tagline { animation-delay: 0.55s; }
+  .cmd { animation-delay: 0.65s; }
+  .hero__buttons { animation-delay: 0.75s; }
+  .facts { animation-delay: 0.85s; }
+
+  @keyframes letter {
+    from { opacity: 0; translate: 0 0.32em; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; translate: 0 18px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  /* As the hero scrolls away the wordmark drifts up slightly and thins out. Only where the browser
+     can tie an animation to scroll position. */
+  @supports (animation-timeline: view()) {
+    .hero__title {
+      animation: title-away linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 70%;
+    }
+
+    @keyframes title-away {
+      to { translate: 0 -3rem; opacity: 0.25; }
+    }
+  }
+
+  /* --- the desktop: the key field moves, slowly ------------------------------------------ */
+
+  /* The tile moves on its own layer, so it costs the compositor, not a repaint of the screen. */
+  .desktop__screen {
+    isolation: isolate;
+    background-image: none;
+  }
+
+  .desktop__screen::before {
+    content: "";
+    position: absolute;
+    inset: -112px -56px;
+    z-index: -1;
+    background-image: var(--desk-keys);
+    background-size: 56px 112px;
+    animation: keys-drift 48s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes keys-drift {
+    to { transform: translate(56px, 112px); }
+  }
+
+  /* Until someone touches the panel, the power button breathes a ring: this is the thing to press. */
+  .desktop:not([data-touched]) .popover[data-state="idle"] .power {
+    animation: invite 2.8s var(--ease) 1.6s infinite;
+  }
+
+  @keyframes invite {
+    0% {
+      box-shadow: inset 0 0 0 0.5px var(--popover-stroke), 0 2px 6px rgb(0 0 0 / 0.06),
+        0 0 0 0 color-mix(in srgb, var(--ui-accent) 38%, transparent);
+    }
+    70%, 100% {
+      box-shadow: inset 0 0 0 0.5px var(--popover-stroke), 0 2px 6px rgb(0 0 0 / 0.06),
+        0 0 0 26px color-mix(in srgb, var(--ui-accent) 0%, transparent);
+    }
+  }
+
+  /* --- scrolling: things drift in as they come into view -------------------------------- */
+
+  html.motion [data-reveal] {
+    opacity: 0;
+    translate: 0 28px;
+    transition: opacity 0.8s var(--ease), translate 0.9s var(--ease);
+    transition-delay: var(--d, 0ms);
+  }
+
+  html.motion [data-reveal].is-in {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* The panel arrives from the side it opens on in the real menu bar. */
+  html.motion .desktop .popover[data-reveal] {
+    translate: 24px -10px;
+  }
+
+  html.motion .desktop .popover[data-reveal].is-in {
+    translate: 0 0;
+  }
+
+  /* The hairline on top of each section draws itself from the left. */
+  html.motion .section {
+    position: relative;
+    border-top-color: transparent;
+  }
+
+  html.motion .section::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--line);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.2s var(--ease);
+  }
+
+  html.motion .section.is-in::before {
+    transform: scaleX(1);
+  }
+
+  /* --- the bar ---------------------------------------------------------------------------- */
+
+  .nav {
+    transition: box-shadow 0.3s ease, background-color 0.3s ease;
+  }
+
+  .top.is-scrolled .nav {
+    box-shadow: var(--glass-edge), 0 14px 32px -14px rgb(0 0 0 / 0.38);
+  }
+
+  /* --- controls: a small lift, a small press -------------------------------------------- */
+
+  .btn,
+  .cmd,
+  .nav__link {
+    transition: opacity 0.15s ease, background-color 0.15s ease, translate 0.25s var(--ease), scale 0.2s var(--ease);
+  }
+
+  .btn:hover {
+    translate: 0 -1px;
+  }
+
+  .btn:active {
+    translate: 0 0;
+    scale: 0.97;
+  }
+
+  .icon-btn .material-symbols-outlined.is-done {
+    animation: pop 0.45s var(--ease);
+  }
+
+  @keyframes pop {
+    from { scale: 0.4; opacity: 0; }
+    to { scale: 1; opacity: 1; }
+  }
+
+  /* --- the folds open and close instead of jumping -------------------------------------- */
+
+  .spec details::details-content,
+  .fold::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size 0.4s var(--ease), opacity 0.3s ease, content-visibility 0.4s allow-discrete;
+  }
+
+  .spec details[open]::details-content,
+  .fold[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  .spec summary::after,
+  .fold summary::after {
+    transition: transform 0.35s var(--ease);
+  }
+}

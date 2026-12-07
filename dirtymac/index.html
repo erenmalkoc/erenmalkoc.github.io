@@ -22,17 +22,24 @@
     <meta property="og:url" content="https://erenium.tech/dirtymac/" />
     <meta property="og:image" content="https://erenium.tech/assets/dirtymac-icon.png" />
 
-    <!-- The page uses the system font, so nothing is fetched for text. The four icons below load as a
+    <!-- The page uses the system font, so nothing is fetched for text. The five icons below load as a
          subset: icon_names must list every Material Symbols name this page renders, in alphabetical
          order, or a new icon shows up as its ligature text. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_back,content_copy,download,translate&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_back,check,content_copy,download,translate&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="demo.css" />
+    <link rel="stylesheet" href="motion.css" />
+    <script>
+      /* Motion is on unless the visitor asked for less. Set before first paint so nothing flashes. */
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+        document.documentElement.classList.add("motion");
+      }
+    </script>
   </head>
   <body class="theme-dirtymac" id="top">
     <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -659,5 +666,6 @@
     <script src="i18n.js"></script>
     <script src="../main.js"></script>
     <script src="popover.js" defer></script>
+    <script src="motion.js" defer></script>
   </body>
 </html>
